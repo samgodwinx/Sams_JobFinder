@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+    <title>Sam’s Job Finder</title>
+<style>
+    body{background:#0b1322;color:#eef5ff;font:16px/1.55 system-ui;margin:5vh auto;padding:0 5%;max-width:890px}
+    h1{font-size:clamp(32px,6vw,54px);letter-spacing:-2px;margin:8px 0}
+    article,form{border:1px solid #304155;background:#152338;padding:24px;border-radius:18px;margin:18px 0}
+    input,select,button{font:inherit;padding:11px;border-radius:9px;border:0;max-width:90%;margin:4px}
+    button{background:#76ecd0;font-weight:bold;cursor:pointer}a,small{color:#80d8ff}p{color:#bbcade}h2{margin-bottom:4px}
+    .Green{color:#76ecd0}.Red{color:#ff9797}.Yellow{color:#ffd58c}button{cursor:pointer;color:#102238}#history{background:transparent;color:#80d8ff;padding:0}article{overflow-wrap:anywhere}input,select{box-sizing:border-box;max-width:100%;margin:4px 0}#query{width:100%}small{letter-spacing:2px}#count{font-weight:bold}</style>
+<small>UK / SKILLED WORKER</small>
+<h1>Sam’s Job Finder</h1>
+    <button id="history">Saved history</button>
+    <form action="/">
+<button name="live" value="1">Search live jobs</button>
+    <p>Filter the list below</p>
+    <input id="query" aria-label="Search" placeholder="Job, employer or location">
+    <select id="field" aria-label="Category">
+<option value="">All jobs</option>
+<option>Business &amp; administration</option>
+<option>Care &amp; social services</option>
+<option>Cleaning &amp; facilities</option>
+<option>Construction &amp; trades</option>
+<option>Customer service</option>
+<option>Design &amp; creative</option>
+<option>Education &amp; training</option>
+<option>Engineering</option>
+<option>Environment &amp; agriculture</option>
+<option>Finance &amp; accounting</option>
+<option>HR &amp; recruitment</option>
+<option>Hospitality &amp; food</option>
+<option>Legal &amp; compliance</option>
+<option>Manufacturing &amp; maintenance</option>
+<option>Marketing &amp; communications</option>
+<option>Medical &amp; healthcare</option>
+<option>Product &amp; operations</option>
+<option>Public services &amp; security</option>
+<option>Retail</option>
+<option>Sales &amp; partnerships</option>
+<option>Science &amp; research</option>
+<option>Technology &amp; data</option>
+<option>Transport &amp; logistics</option>
+<option>Other / unclassified</option>
+</select>
+    <select id="signal" aria-label="Sponsorship">
+<option value="">All sponsorship signals</option>
+    <option>Green</option>
+<option>Yellow</option>
+<option>Red</option>
+</select>
+    <button type="reset">Clear filters</button>
+</form>
+    <p>Green suggests sponsorship, yellow means unclear, red suggests restrictions.
+    Categories and UK locations are estimates. Check the advert and employer before applying.</p>
+    <small id="progress">
+</small>
+<p>History stays in this browser. Jobs may close. Register checks require a local sponsors.csv. A name match does not guarantee sponsorship.</p>
+<div id="count">
+</div>
+<div id="cards">
+</div>
+<button hidden id="more">Show more</button><script src="/client.js"></script>
