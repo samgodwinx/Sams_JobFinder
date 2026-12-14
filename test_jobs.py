@@ -5,7 +5,7 @@ import priority_finder as p
 class SearchTests(unittest.TestCase):
     def request(self,path):
         statuses=[]
-        body=b''.join(p.app({'PATH_INFO':path},lambda status, headers: statuses.append(status)))
+        response=p.app.test_client().get(path); statuses.append(response.status); body=response.data
         return statuses[0],body
 
     def test_frontend(self):
