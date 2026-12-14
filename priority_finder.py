@@ -88,7 +88,7 @@ def norm(s):
     return re.sub(r'[^a-z0-9]', '', re.sub(r'\bltd\.?$', 'limited', s.strip().lower()))
 
 def register():
-    with (ROOT/'sponsors.csv').open(encoding='utf-8-sig',newline='') as f:
+    with (ROOT/'worker_register.csv').open(encoding='utf-8-sig',newline='') as f:
         return {norm(r['Organisation Name']):r['Organisation Name']
                 for r in csv.DictReader(f) if (r['Route'] or '').strip()=='Skilled Worker'
                 and r['Organisation Name']}
@@ -150,13 +150,26 @@ def category(title):
     return 'Other / unclassified'
 
 def classify(body):
-    s=' '.join(re.sub('<[^>]*>', ' ', html.unescape(body)).lower().split())
+    s=' '.join(re.sub('<[^>]*>', ' ', html.unescape(body)).split())
     for label,pattern in [
         ('Red',r"\b(?:no|without|unable|cannot|can't|do not|will not|not able|ineligible)\b[^.!?]{0,45}\bsponsor\w*|sponsorship (?:is )?(?:not|unavailable)"),
         ('Green',r"visa sponsorship (?:is )?(?:available|provided|offered)|we (?:can|will|offer|provide) (?:visa sponsorship|sponsor visas)")]:
-        m=re.search(pattern,s)
+        m=re.search(pattern,s,re.I)
         if m:
-            return label, s[max(0,m.start()-40):m.end()+55]
+            left=max(s.rfind(c,0,m.start()) for c in '.!?')
+            end=re.search(r'[.!?](?=\s|$)',s[m.end():])
+            right=m.end()+end.end() if end else len(s)
+            start=left+1
+            if m.start()-start>100:
+                start=m.start()
+            excerpt=s[start:right].strip()
+            if start==m.start() and left+1<start and s[left+1:start].strip():
+                excerpt='… '+excerpt
+            if len(excerpt)>400:
+                excerpt=excerpt[:400].rsplit(' ',1)[0]+'…'
+            elif not end:
+                excerpt=excerpt.rstrip(' ,;:')+'…'
+            return label, excerpt
     return 'Yellow','No clear sponsorship wording found.'
 
 
@@ -190,7 +203,7 @@ def jobs_for(board):
 cache = {}
 locks = {board: threading.Lock() for board in BOARDS}
 
-def app(environ, start_response):
+def feeds(environ, start_response):
     """Serve the page, browser code and one JSON endpoint per employer."""
     path = environ["PATH_INFO"]
     status = "200 OK"
@@ -218,6 +231,14 @@ def app(environ, start_response):
     start_response(status, [("Content-Type", kind+"; charset=utf-8"),
                             ("Content-Length",str(len(body)))])
     return [body]
+
+from app import app
+from flask import Response, request
+
+@app.get('/client.js')
+@app.get('/jobs/<board>')
+def serve_feed(board=None):
+    return Response.from_app(feeds, request.environ)
 
 class LocalServer(ThreadingMixIn, WSGIServer):
     daemon_threads = True

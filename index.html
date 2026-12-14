@@ -8,8 +8,20 @@
     article,form{border:1px solid #304155;background:#152338;padding:24px;border-radius:18px;margin:18px 0}
     input,select,button{font:inherit;padding:11px;border-radius:9px;border:0;max-width:90%;margin:4px}
     button{background:#76ecd0;font-weight:bold;cursor:pointer}a,small{color:#80d8ff}p{color:#bbcade}h2{margin-bottom:4px}
-    .Green{color:#76ecd0}.Red{color:#ff9797}.Yellow{color:#ffd58c}button{cursor:pointer;color:#102238}#history{background:transparent;color:#80d8ff;padding:0}article{overflow-wrap:anywhere}input,select{box-sizing:border-box;max-width:100%;margin:4px 0}#query{width:100%}small{letter-spacing:2px}#count{font-weight:bold}</style>
-<small>UK / SKILLED WORKER</small>
+    .Green{color:#76ecd0}.Red{color:#ff9797}.Yellow{color:#ffd58c}button{cursor:pointer;color:#102238}#history{background:transparent;color:#80d8ff;padding:0}article{overflow-wrap:anywhere}input,select{box-sizing:border-box;max-width:100%;margin:4px 0}#query{width:100%}small{letter-spacing:2px}#count{font-weight:bold}
+.top,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top{justify-content:space-between}nav{margin-left:auto;font-size:15px}
+nav a,nav button{color:#76ecd0;text-decoration:none;font-weight:600}
+nav button,nav form{background:none;padding:0;border:none;margin:0}
+nav span{color:#bbcade;overflow-wrap:anywhere}
+nav a:hover,nav button:hover{text-decoration:underline}
+article p{line-height:1.55;overflow:hidden;max-height:4.65em}
+</style>
+<div class="top"><small>UK / SKILLED WORKER</small>
+<nav aria-label="Account">{% if first %}
+<span>Hi, {{first}}</span><a href="/profile">My Profile</a>
+<form method="post" action="/logout"><input type="hidden" name="token" value="{{session.token}}"><button>Sign out</button></form>
+{% elif accounts %}<span>Guest</span><a href="/register">Register</a><a href="/login">Sign in</a>{% else %}<span>Guest</span>{% endif %}</nav></div>
 <h1>Sam’s Job Finder</h1>
     <button id="history">Saved history</button>
     <form action="/">
@@ -55,7 +67,7 @@
     Categories and UK locations are estimates. Check the advert and employer before applying.</p>
     <small id="progress">
 </small>
-<p>History stays in this browser. Jobs may close. Register checks require a local sponsors.csv. A name match does not guarantee sponsorship.</p>
+<p>History stays in this browser. Jobs may close. Skilled Worker register · 14 Dec 2026 · <a href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers">Home Office</a>. Contains public sector information licensed under the Open Government Licence v3.0. A name match does not guarantee sponsorship.</p>
 <div id="count">
 </div>
 <div id="cards">
