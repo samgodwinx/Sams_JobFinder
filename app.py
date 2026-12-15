@@ -109,6 +109,8 @@ def profile():
         return redirect('/login')
     owner = (session['email'],)
     data = json.loads(g.db.execute('SELECT profile FROM finder_accounts WHERE email=?',owner).fetchone()[0])
+    existing = bool(data)
+    editing = not existing or request.method == 'POST' or request.args.get('edit') == '1'
     if request.method == 'POST':
         data = {k: request.form.get(k,'').strip() for k in [*fields,'role','sponsor']}
         if (request.form.getlist('role') != [data['role']] or data['role'] not in roles
@@ -119,4 +121,4 @@ def profile():
                 g.db.execute('UPDATE finder_accounts SET profile=? WHERE email=?',(json.dumps(data),*owner))
             flash('Profile saved. You can update it anytime.')
             return redirect('/profile')
-    return render_template('templates/page.html', data=data, fields=fields, choices={'role':roles,'sponsor':sponsors})
+    return render_template('templates/page.html', existing=existing, editing=editing, data=data, fields=fields, choices={'role':roles,'sponsor':sponsors})

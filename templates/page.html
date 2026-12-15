@@ -2,24 +2,84 @@
 <title>Sam’s Job Finder · Profile</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef4f2;color:#142e32;font:16px/1.5 system-ui}main{max-width:590px;margin:5vh auto;padding:16px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}b{letter-spacing:-.5px;font-size:20px}b:before{content:'↗';background:#c6fa89;border-radius:10px;padding:4px 10px;margin-right:10px}article{background:white;padding:clamp(20px,5vw,40px);border-radius:24px;box-shadow:0 12px 40px #1645370e}small,a{color:#096955}small{font-weight:700;letter-spacing:2px}h1{letter-spacing:-1px;margin:8px 0;line-height:1.2}p{color:#506468;overflow-wrap:anywhere}label{display:block;font-weight:600;margin:18px 0}input,select,textarea,button{display:block;width:100%;font:inherit;font-weight:400;padding:12px;border:1px solid #acbdbc;border-radius:10px;background:white;color:inherit;margin-top:6px}button{background:#105e50;color:white;font-weight:650;cursor:pointer;border:none}header button{background:none;color:#105e50;padding:6px}aside{padding:12px;background:#e4f8cf;border-radius:10px}footer{text-align:center;font-size:14px;margin:20px}
-body{background:#0b1322;color:#eef5ff}article{background:#152338;border:1px solid #304155}p,footer{color:#bbcade}a,small,header button{color:#80d8ff}input,select,textarea{background:#0b1322;border-color:#526780}button,aside,b:before{background:#76ecd0;color:#102238}</style><main><header><b>Sam’s Job Finder</b>
+body{background:#0b1322;color:#eef5ff}article{background:#152338;border:1px solid #304155}p,footer{color:#bbcade}a,small,header button{color:#80d8ff}input,select,textarea{background:#0b1322;border-color:#526780}button,aside,b:before{background:#76ecd0;color:#102238}
+.profile-title,.actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap
+}
+.edit{
+    background:#76ecd0;
+    color:#102238;
+    padding:10px 16px;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:650
+}
+.actions button{flex:1;margin:0}
+dt{color:#9fb5cc;font-size:14px;margin-top:14px}
+dd{
+    margin:4px 0 0;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    padding-bottom:14px;
+    border-bottom:1px solid #304155
+}
+aside{margin-bottom:18px}
+</style>
+<main><header><b>Sam’s Job Finder</b>
 {% macro token() %}<input type="hidden" name="token" value="{{session.token}}">{% endmacro %}
 {% if data is defined %}<form action="/logout" method="post">{{token()}}<button>Sign out</button></form>{% endif %}</header>
 <p><a href="/">← Browse jobs</a></p>
 <article>{% for msg in get_flashed_messages() %}<aside role="status">{{msg}}</aside>{% endfor %}
+
+{% if data is defined and not editing %}
+
+<div class="profile-title">
+<h1>My Profile</h1>
+<a class="edit" href="/profile?edit=1">Edit Profile</a>
+</div>
+
+<p>{{ session.email }}</p>
+
+{% for heading, keys in [
+('Job preferences',['role','sponsor','location']),
+('Personal details',['name','phone']),
+('CV details',['education','skills','projects','experience'])
+] %}
+
+<h2>{{ heading }}</h2>
+<dl>
+{% for k in keys %}
+<dt>{{ {'role':'Target role','sponsor':'UK visa sponsorship'}.get(k,fields.get(k,''))|replace(' (optional)','') }}</dt>
+<dd>{{ data.get(k) or 'Not provided' }}</dd>
+{% endfor %}
+</dl>
+
+{% endfor %}
+
+{% else %}
 <form method="post">{{token()}}
+
 {% if data is defined %}
-<small>YOUR PROFILE</small><h1>What’s your next role?</h1><p>{{session.email}}</p>
+<small>YOUR PROFILE</small><h1>{{ 'Edit Profile' if existing else 'What’s your next role?' }}</h1><p>{{session.email}}</p>
 {% for key,options in choices.items() %}
 <label>{{'Target role' if key=='role' else 'Will you need UK visa sponsorship?'}}<select name="{{key}}" required><option value="">Choose one</option>{% for choice in options %}<option {{'selected' if data.get(key)==choice}}>{{choice}}</option>{% endfor %}</select></label>{% endfor %}
 {% for key,title in fields.items() %}
 {% if key=='education' %}<h2>CV details</h2><p>Optional for now. Include coursework, personal projects and any paid or volunteer work.</p>{% endif %}
 <label>{{title}}{% if loop.index<=3 %}<input name="{{key}}" value="{{data.get(key,'')}}" {{'required' if key!='phone'}}>{% else %}<textarea name="{{key}}" rows="3">{{data.get(key,'')}}</textarea>{% endif %}</label>{% endfor %}
-<button>Save profile</button>
+
+<div class="actions">
+<button>{{ 'Save Changes' if existing else 'Save profile' }}</button>
+<a href="{{ '/profile' if existing else '/' }}">Cancel</a>
+</div>
+
 {% else %}
 <small>ACCOUNT</small><h1>{{'Create your account' if signup else 'Welcome back'}}</h1><p>{{'Choose one role and save your CV details in one place.' if signup else 'Sign in to update your profile.'}}</p>
 <label>Email<input type="email" autocomplete="email" name="email" required></label>
 <label>Password · 12+ characters<input type="password" autocomplete="{{'new-password' if signup else 'current-password'}}" name="password" minlength="12" required></label>
 <button>{{'Create account' if signup else 'Sign in'}}</button>
 <p><a href="{{'/login' if signup else '/register'}}">{{'Already registered? Sign in' if signup else 'Create an account'}}</a></p>
-{% endif %}</form></article><footer>Sam’s Job Finder · Keep your profile up to date</footer></main></html>
+{% endif %}</form>{% endif %}</article><footer>Sam’s Job Finder · Keep your profile up to date</footer></main></html>
